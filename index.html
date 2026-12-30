@@ -167,8 +167,8 @@ const tune=[523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25,440,523.25,5
 const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
 async function music(){
  try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(ctx.state!=='running'||playing)return;playing=true;
- const play=()=>{if(!playing||!ctx||ctx.state!=='running')return;const i=step%tune.length,beat=step%4;note(tune[i],.72,'triangle',.028);note(tune[i]*2,.32,'sine',.006,.03);
- if(beat===0){const chord=chords[Math.floor(step/4)%chords.length];chord.forEach((f,j)=>note(f,1.55,'sine',.009,j*.025));note(130.81,.8,'sine',.012);}else note([392,440,349.23,392][beat],.28,'sine',.006);
+ const play=()=>{if(!playing||!ctx||ctx.state!=='running')return;const i=step%tune.length,beat=step%4;note(tune[i],.72,'triangle',.075);note(tune[i]*2,.32,'sine',.018,.03);
+ if(beat===0){const chord=chords[Math.floor(step/4)%chords.length];chord.forEach((f,j)=>note(f,1.55,'sine',.022,j*.025));note(130.81,.8,'sine',.025);}else note([392,440,349.23,392][beat],.28,'sine',.016);
  step++;timer=setTimeout(play,610);};play();
  }catch(e){/* Browser autoplay policies may require a visitor gesture. */}
 }
