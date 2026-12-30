@@ -88,6 +88,25 @@ button{box-shadow:0 8px 25px #08041122}
 @media(max-width:520px){.letter.show{padding:22px 17px}.letter h3{font-size:1.35rem}.letter p{font-size:.94rem}.gift-wrap:after{letter-spacing:.6rem}.cake{animation:none}}
 @media(prefers-reduced-motion:reduce){.petal,.spark{display:none}}
 
+
+/* Combined rose-garden + starlight edition */
+:root{--rose:#ff9fc9;--cream:#ffe7c6}
+body{background:radial-gradient(ellipse at 18% 8%,#754263 0,#34203f 34%,#160d2b 75%,#090817 100%)}
+h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c9);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:shimmer 8s linear infinite}
+@keyframes shimmer{to{background-position:220% center}}
+.letter{display:block;max-height:0;overflow:hidden;opacity:0;transform:perspective(900px) rotateX(-72deg) translateY(-22px);transform-origin:top center;padding:0 22px;border-color:transparent;background:linear-gradient(145deg,#fff8f0,#f8dfeb);color:#63324f;transition:max-height 1.5s ease,opacity .8s ease,transform 1.15s cubic-bezier(.2,.8,.2,1),padding .8s ease,border-color .8s ease}
+.letter.show{max-height:900px;opacity:1;transform:perspective(900px) rotateX(0) translateY(0);padding:25px 22px;border-color:#f3c3d8;box-shadow:0 22px 50px #09031566}
+.letter h3{color:#a34272;font-style:italic}.letter p{color:#71435b;opacity:0;transform:translateY(14px);line-height:1.9}.letter.show p{animation:inkReveal .85s ease forwards}.letter.show p:nth-of-type(1){animation-delay:.35s}.letter.show p:nth-of-type(2){animation-delay:.95s}.letter.show p:nth-of-type(3){animation-delay:1.55s}@keyframes inkReveal{to{opacity:1;transform:translateY(0)}}
+.flower{animation:flowerSway 4s ease-in-out infinite;transform-origin:50% 85%}@keyframes flowerSway{0%,100%{rotate:-7deg}50%{rotate:8deg}}
+.flower.bloom{animation:flowerBloom 1.1s cubic-bezier(.2,.9,.3,1) both}@keyframes flowerBloom{0%{transform:scale(.65) rotate(-35deg)}65%{transform:scale(1.65) rotate(18deg)}100%{transform:scale(1.4) rotate(0)}}
+.extra-panel{position:relative;overflow:hidden}.extra-panel:before{content:"✧  ✦  ✧";display:block;color:#ffe1a6;letter-spacing:.8rem;margin-bottom:10px}
+.constellation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}.star-card{padding:22px 16px;border:1px solid #ffd3e944;border-radius:20px;background:#ffffff0b;text-align:center;transition:transform .3s,background .3s}.star-card:hover{transform:translateY(-7px);background:#ffffff18}.star-card b{display:block;color:#ffe1b9;font:1.2rem Georgia,serif;margin:8px}.star-card p{font: .9rem/1.7 system-ui,sans-serif;color:#ead8e8;margin:0}.star-glyph{font-size:2rem;color:#ffe1a6;animation:twinkle 2.4s ease-in-out infinite}
+.big-heart{font-size:clamp(5.5rem,20vw,9rem);color:#ff8fb8;text-shadow:0 0 15px #ffa8c8,0 0 45px #ff5496aa;display:inline-block;animation:heartBeat 1.45s ease-in-out infinite}@keyframes heartBeat{0%,100%{transform:scale(1) rotate(-3deg)}14%{transform:scale(1.12)}28%{transform:scale(1)}42%{transform:scale(1.16)}58%{transform:scale(1)}}
+.advice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left;margin:22px auto}.advice-item{padding:17px;border:1px solid #ffffff22;border-radius:16px;background:#ffffff0a}.advice-item b{display:block;color:#ffe0c6;margin-bottom:6px}.advice-item p{font: .9rem/1.65 system-ui,sans-serif;color:#ead8e8;margin:0}
+.petal{position:fixed;top:-35px;z-index:8;pointer-events:none;animation:petalFall linear forwards;filter:drop-shadow(0 0 7px #ffb4d5)}@keyframes petalFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}12%{opacity:.95}100%{transform:translate3d(var(--sway),110vh,0) rotate(680deg);opacity:0}}
+.spark{position:fixed;z-index:9;pointer-events:none;color:#ffe3a6;animation:sparkPop 1.4s ease-out forwards}@keyframes sparkPop{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+@media(max-width:650px){.constellation{grid-template-columns:1fr}.advice-grid{grid-template-columns:1fr}.letter.show{padding:20px 16px}}
+
 </style>
 </head>
 <body>
@@ -108,11 +127,20 @@ button{box-shadow:0 8px 25px #08041122}
 <section class="panel" id="letterPanel"><div class="eyebrow">A message among the stars</div><h2>A little letter for you</h2><p>Some wishes are better opened slowly. Here's one, made just for you.</p>
 <div class="letter" id="letter"><h3>Dear Manjula Vani,</h3><p>May your day be filled with the kind of happiness that stays long after the candles are gone. Keep smiling, keep dreaming, and never forget how special you are.</p><p>May every new sunrise bring you courage, every little moment bring you joy, and every dream find its way to you. You deserve gentle days, exciting adventures, and a lifetime of reasons to smile.</p><p style="text-align:right;color:#ffd98c">With lots of love and warm wishes ♥</p></div>
 </section>
+
+<section class="panel extra-panel"><div class="eyebrow">Your own constellation</div><h2>Three stars that shine in you</h2><p>A tiny reminder of the good things you bring into the world.</p>
+<div class="constellation"><div class="star-card"><div class="star-glyph">✧</div><b>Your kindness</b><p>The small thoughtful things you do can make a much bigger difference than you know.</p></div><div class="star-card"><div class="star-glyph">✦</div><b>Your bright energy</b><p>May you always find reasons to laugh, explore, and make beautiful memories.</p></div><div class="star-card"><div class="star-glyph">☾</div><b>Your dreams</b><p>May every step bring you closer to the life you imagine for yourself.</p></div></div></section>
 <section class="panel"><div class="eyebrow">Make a birthday wish</div><h2>A cake made of stardust</h2><p>Tap the candle to blow it out, make a wish, and watch the magic.</p>
 <div class="cake-area"><div class="cake" aria-label="Two tier birthday cake"><div class="tier bottom"><div class="icing">✿　♥　✿　♥　✿</div></div><div class="tier top"><div class="icing">♥　✿　♥</div></div><div class="candle"><span class="flame" id="flame"></span></div></div></div>
 <button class="primary" id="candle">Blow out the candle ✨</button><p class="cake-note" id="cakeNote">Close your eyes and make a beautiful wish.</p>
 </section>
+
+<section class="panel extra-panel"><div class="eyebrow">A little love, just for you</div><h2>A sky full of hearts</h2><div class="big-heart">♥</div><p>Some people make the world feel warmer just by being in it. This little heart is for you, Manjula Vani.</p><p style="color:#ffd8e7;font:italic 1.35rem Georgia,serif">You make every moment brighter.</p><button class="primary" id="sendHeartBtn">Send you a thousand hearts ♡</button></section>
 <section class="panel"><div class="eyebrow">A little flower for you</div><h2>Keep blooming</h2><p>May you always grow toward the light, and may life surprise you with beautiful things.</p><div class="flower" id="flower">🌸</div><br><button class="secondary" id="bloom">Make the flower bloom ✿</button></section>
+
+<section class="panel extra-panel"><div class="eyebrow">A little suggestion for your happiest year</div><h2>Always choose a life that makes you smile, Manjula Vani. ♡</h2><p>A birthday is a lovely reminder that you deserve happiness not just today, but in all the ordinary days that follow. Keep these little reminders close:</p>
+<div class="advice-grid"><div class="advice-item"><b>🌷 Put your happiness first</b><p>Make time for the people, places, and little things that make your heart feel peaceful.</p></div><div class="advice-item"><b>✨ Believe in your dreams</b><p>Take small steps every day. Your pace is enough, and your journey is your own.</p></div><div class="advice-item"><b>🦋 Protect your peace</b><p>Stay close to people who respect you, encourage you, and let you be yourself.</p></div><div class="advice-item"><b>💗 Never forget your worth</b><p>Do not compare your story with anyone else's. You are growing in your own beautiful way.</p></div></div>
+<p>Laugh often, travel when you can, learn something new, celebrate your little wins, and never stop being kind to yourself. You deserve a beautiful life. ♥</p></section>
 <section class="panel"><div class="eyebrow">Your birthday wish list</div><h2>For the year ahead</h2><p>More laughter than worries. More adventures than plans. More love than words can hold. And countless little moments that make your heart feel at home.</p><button class="primary" id="again">Celebrate again ♥</button></section>
 </div>
 </main>
@@ -172,6 +200,15 @@ $("gift").addEventListener("click",()=>{if($("gift").classList.contains("open"))
 $("bloom").addEventListener("click",()=>{petals(38);sparkBurst(28)});
 /* A gentle ambient petal drift while the page is open */
 setTimeout(()=>petals(12),900);
+
+
+/* Extra combined celebration interactions */
+function extraPetals(n=28){const symbols=["🌸","🌷","✿","❀","♡"];for(let i=0;i<n;i++){const p=document.createElement("span");p.className="petal";p.textContent=symbols[Math.floor(Math.random()*symbols.length)];p.style.left=Math.random()*100+"vw";p.style.setProperty("--sway",(Math.random()*180-90)+"px");p.style.fontSize=(13+Math.random()*16)+"px";p.style.animationDuration=(5+Math.random()*5)+"s";p.style.animationDelay=(Math.random()*1.3)+"s";document.body.append(p);setTimeout(()=>p.remove(),11500)}}
+function extraSparks(n=20){for(let i=0;i<n;i++){const s=document.createElement("span");s.className="spark";s.textContent=Math.random()>.5?"✦":"✧";s.style.left=(35+Math.random()*30)+"vw";s.style.top=(25+Math.random()*40)+"vh";s.style.setProperty("--x",(Math.random()*260-130)+"px");s.style.setProperty("--y",(Math.random()*-220-30)+"px");s.style.animationDelay=(Math.random()*.25)+"s";document.body.append(s);setTimeout(()=>s.remove(),1900)}}
+$("openLetter").addEventListener("click",()=>{extraPetals(34);extraSparks(28)});
+$("gift").addEventListener("click",()=>{extraPetals(24);extraSparks(24)});
+$("bloom").addEventListener("click",()=>{extraPetals(38);extraSparks(28)});
+$("sendHeartBtn").addEventListener("click",()=>{hearts(48);extraPetals(38);extraSparks(32)});
 
 </script>
 </body>
