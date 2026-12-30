@@ -154,28 +154,44 @@ $('hearts').addEventListener('click',()=>hearts(36));
 $('candle').addEventListener('click',()=>{const flame=$('flame');const off=flame.classList.toggle('off');$('candle').textContent=off?'Relight the candle 🕯️':'Blow out the candle ✨';$('cakeNote').textContent=off?'Wish sent into the universe. May it come true! 💫':'The candle is glowing again. Make another wish!';if(off)hearts(42)});
 $('bloom').addEventListener('click',()=>{$('flower').classList.toggle('bloom');hearts(12)});
 $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});$('gift').classList.remove('open');$('letter').classList.remove('show');$('flame').classList.remove('off');$('candle').textContent='Blow out the candle ✨';$('cakeNote').textContent='Close your eyes and make a beautiful wish.';hearts(30)});
-// Naan Un Azhaginile love-theme BGM from the film 24.
+// Exact Naan Un Azhaginile BGM - Love Theme from 24.
+const musicButton=document.createElement('button');
+musicButton.type='button';
+musicButton.textContent='♫ Play BGM';
+musicButton.setAttribute('aria-label','Play Naan Un Azhaginile BGM');
+musicButton.style.cssText='position:fixed;right:16px;bottom:16px;z-index:30;background:linear-gradient(115deg,#ffacd0,#f5d69a);color:#35152b;border:0;border-radius:30px;padding:12px 18px;font:600 14px system-ui;box-shadow:0 8px 28px #0005;';
+document.body.appendChild(musicButton);
 const bgmFrame=document.createElement('iframe');
 bgmFrame.id='birthdayBgmPlayer';
-bgmFrame.width='200';bgmFrame.height='200';
 bgmFrame.title='Naan Un Azhaginile BGM - 24';
 bgmFrame.allow='autoplay; encrypted-media; picture-in-picture';
-bgmFrame.style.cssText='position:fixed;left:-220px;bottom:0;width:200px;height:200px;border:0;opacity:.01;pointer-events:none;';
-bgmFrame.src='https://www.youtube.com/embed/qj_hvKMaL_E?autoplay=1&controls=0&loop=1&playlist=qj_hvKMaL_E&playsinline=1&enablejsapi=1';
+bgmFrame.style.cssText='position:fixed;width:1px;height:1px;left:-5px;bottom:-5px;border:0;';
+bgmFrame.src='https://www.youtube.com/embed/qj_hvKMaL_E?enablejsapi=1&playsinline=1&controls=0&loop=1&playlist=qj_hvKMaL_E';
 document.body.appendChild(bgmFrame);
 let ytPlayer=null,ytReady=false;
 function startBirthdayBgm(){
- if(ytReady&&ytPlayer){ytPlayer.setVolume(100);ytPlayer.playVideo();}
+ if(ytReady&&ytPlayer){
+  ytPlayer.unMute();
+  ytPlayer.setVolume(100);
+  ytPlayer.playVideo();
+  musicButton.textContent='♫ BGM Playing';
+ }
 }
+musicButton.addEventListener('click',startBirthdayBgm);
+document.addEventListener('pointerdown',startBirthdayBgm,{once:true,passive:true});
+document.addEventListener('keydown',startBirthdayBgm,{once:true});
 window.onYouTubeIframeAPIReady=()=>{
- ytPlayer=new YT.Player('birthdayBgmPlayer',{events:{onReady:event=>{ytReady=true;event.target.setVolume(100);event.target.playVideo();}}});
+ ytPlayer=new YT.Player('birthdayBgmPlayer',{events:{onReady:event=>{
+  ytReady=true;
+  event.target.setVolume(100);
+  event.target.playVideo();
+  musicButton.textContent='♫ Tap to play BGM';
+ }}});
 };
 const ytApi=document.createElement('script');
 ytApi.src='https://www.youtube.com/iframe_api';
 document.head.appendChild(ytApi);
-window.addEventListener('load',startBirthdayBgm,{once:true});
-window.addEventListener('pointerdown',startBirthdayBgm,{once:true,passive:true});
-window.addEventListener('keydown',startBirthdayBgm,{once:true});
+
 
 /* Soft continuous heart drift, kept light for mobile performance. */
 setInterval(()=>{if(document.visibilityState==='visible')oldHearts(2)},3200);
