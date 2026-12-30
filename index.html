@@ -111,7 +111,7 @@ h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c
 </style>
 </head>
 <body>
-<header><span>A little universe <b style="color:#ff91c8">♥</b> for you</span><button id="musicToggle" class="secondary" type="button" disabled aria-label="Birthday background music">Loading music…</button></header>
+<header><span>A little universe <b style="color:#ff91c8">♥</b> for you</span><span aria-hidden="true">♪ made with love ♪</span></header>
 <iframe
   id="birthdayMusicFrame"
   title="Naan Un Azhaginile BGM - Love Theme from 24"
@@ -164,13 +164,12 @@ $('hearts').addEventListener('click',()=>hearts(36));
 $('candle').addEventListener('click',()=>{const flame=$('flame');const off=flame.classList.toggle('off');$('candle').textContent=off?'Relight the candle 🕯️':'Blow out the candle ✨';$('cakeNote').textContent=off?'Wish sent into the universe. May it come true! 💫':'The candle is glowing again. Make another wish!';if(off)hearts(42)});
 $('bloom').addEventListener('click',()=>{$('flower').classList.toggle('bloom');hearts(12)});
 $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});$('gift').classList.remove('open');$('letter').classList.remove('show');$('flame').classList.remove('off');$('candle').textContent='Blow out the candle ✨';$('cakeNote').textContent='Close your eyes and make a beautiful wish.';hearts(30)});
-// Attempt audible autoplay as soon as the YouTube player is ready.
-// Some mobile browsers block this until a visitor gesture; the button remains as fallback.
+// Start the BGM automatically when the YouTube player is ready.
+// Mobile browsers may block audible autoplay; in that case retry on the
+// visitor's first normal touch or key press. No music prompt/button is shown.
 let birthdayMusicPlayer = null;
 let birthdayMusicPlaying = false;
-let musicAutoplayBlocked = false;
-const musicButton = $('musicToggle');
-musicButton.textContent = 'Starting music…';
+let birthdayMusicStartedByGesture = false;
 
 function startBirthdayMusic() {
   if (!birthdayMusicPlayer || typeof birthdayMusicPlayer.playVideo !== 'function') return;
@@ -183,28 +182,14 @@ window.onYouTubeIframeAPIReady = () => {
   birthdayMusicPlayer = new YT.Player('birthdayMusicFrame', {
     events: {
       onReady: () => {
-        musicButton.disabled = false;
-        musicButton.textContent = 'Starting music…';
         startBirthdayMusic();
       },
       onStateChange: event => {
         birthdayMusicPlaying = event.data === YT.PlayerState.PLAYING;
-        if (birthdayMusicPlaying) {
-          musicAutoplayBlocked = false;
-          musicButton.textContent = 'Pause music ♫';
-        } else if (!musicAutoplayBlocked) {
-          musicButton.textContent = 'Play music ♫';
-        }
-        musicButton.setAttribute('aria-pressed', String(birthdayMusicPlaying));
       },
       onAutoplayBlocked: () => {
-        musicAutoplayBlocked = true;
-        musicButton.disabled = false;
-        musicButton.textContent = 'Tap to play music ♫';
-      },
-      onError: () => {
-        musicButton.disabled = false;
-        musicButton.textContent = 'Music unavailable';
+        // The browser blocked automatic sound. Wait for an ordinary page
+        // interaction and retry without displaying a separate music control.
       }
     }
   });
@@ -214,26 +199,13 @@ const birthdayYouTubeApi = document.createElement('script');
 birthdayYouTubeApi.src = 'https://www.youtube.com/iframe_api';
 document.head.appendChild(birthdayYouTubeApi);
 
-// If autoplay is blocked, the first visitor interaction anywhere on the page
-// starts the music. The visible control is also available as a direct fallback.
-function startMusicAfterGesture() {
-  if (!birthdayMusicPlaying) startBirthdayMusic();
+function retryBirthdayMusicAfterInteraction() {
+  if (birthdayMusicStartedByGesture || birthdayMusicPlaying) return;
+  birthdayMusicStartedByGesture = true;
+  startBirthdayMusic();
 }
-document.addEventListener('pointerdown', startMusicAfterGesture, { once: true, passive: true });
-document.addEventListener('keydown', startMusicAfterGesture, { once: true });
-musicButton.addEventListener('click', event => {
-  event.stopPropagation();
-  if (!birthdayMusicPlayer) {
-    musicButton.textContent = 'Loading music…';
-    return;
-  }
-  if (birthdayMusicPlaying) {
-    birthdayMusicPlayer.pauseVideo();
-  } else {
-    startBirthdayMusic();
-    musicButton.textContent = 'Starting music…';
-  }
-});
+document.addEventListener('pointerdown', retryBirthdayMusicAfterInteraction, { once: true, passive: true });
+document.addEventListener('keydown', retryBirthdayMusicAfterInteraction, { once: true });
 
 /* Soft continuous heart drift, kept light for mobile performance. */
 setInterval(()=>{if(document.visibilityState==='visible')hearts(2)},3200);
