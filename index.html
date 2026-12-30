@@ -110,7 +110,7 @@ h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c
 </style>
 </head>
 <body>
-<header><span>A little universe <b style="color:#ff91c8">♥</b> for you</span><button id="music">♫ Play birthday music</button></header>
+<header><span>A little universe <b style="color:#ff91c8">♥</b> for you</span><span aria-hidden="true">♪ made with love ♪</span></header>
 <main>
 <div class="hero">
 <div>
@@ -157,8 +157,12 @@ $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth
 let ctx=null,playing=false,timer=null,step=0;
 function note(freq,duration,type='sine',gain=.045){const now=ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(gain,now+.04);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+duration+.03)}
 const melody=[392,440,494,587,523,494,440,392,330,392,440,523,494,440,392,330];
-async function music(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();playing=!playing;$('music').textContent=playing?'Ⅱ Pause birthday music':'♫ Play birthday music';if(playing){const play=()=>{if(!playing)return;const f=melody[step++%melody.length];note(f,.48,'sine',.035);note(f*2,.22,'triangle',.012);if(step%4===0)note(196,.8,'sine',.012);timer=setTimeout(play,420)};play()}else clearTimeout(timer)}
-$('music').addEventListener('click',music);
+async function music(){if(playing)return;try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(ctx.state!=='running')return;playing=true;const play=()=>{if(!playing||!ctx||ctx.state!=='running')return;const f=melody[step++%melody.length];note(f,.62,'sine',.028);note(f*2,.28,'triangle',.009);if(step%4===0)note(196,.9,'sine',.009);timer=setTimeout(play,560)};play()}catch(e){/* Browser audio permissions may require a visitor gesture. */}}
+/* Try music immediately; if autoplay is blocked, start on the first ordinary interaction. */
+window.addEventListener('load',()=>{music();});
+const unlockMusic=()=>{if(!playing)music();};
+window.addEventListener('pointerdown',unlockMusic,{once:true,passive:true});
+window.addEventListener('keydown',unlockMusic,{once:true});
 
 /* Extra garden motion and celebration effects */
 function petals(count=26){
@@ -202,6 +206,8 @@ $("bloom").addEventListener("click",()=>{petals(38);sparkBurst(28)});
 setTimeout(()=>petals(12),900);
 
 
+/* Soft continuous heart drift, kept light for mobile performance. */
+setInterval(()=>{if(document.visibilityState==='visible')oldHearts(2)},3200);
 /* Extra combined celebration interactions */
 function extraPetals(n=28){const symbols=["🌸","🌷","✿","❀","♡"];for(let i=0;i<n;i++){const p=document.createElement("span");p.className="petal";p.textContent=symbols[Math.floor(Math.random()*symbols.length)];p.style.left=Math.random()*100+"vw";p.style.setProperty("--sway",(Math.random()*180-90)+"px");p.style.fontSize=(13+Math.random()*16)+"px";p.style.animationDuration=(5+Math.random()*5)+"s";p.style.animationDelay=(Math.random()*1.3)+"s";document.body.append(p);setTimeout(()=>p.remove(),11500)}}
 function extraSparks(n=20){for(let i=0;i<n;i++){const s=document.createElement("span");s.className="spark";s.textContent=Math.random()>.5?"✦":"✧";s.style.left=(35+Math.random()*30)+"vw";s.style.top=(25+Math.random()*40)+"vh";s.style.setProperty("--x",(Math.random()*260-130)+"px");s.style.setProperty("--y",(Math.random()*-220-30)+"px");s.style.animationDelay=(Math.random()*.25)+"s";document.body.append(s);setTimeout(()=>s.remove(),1900)}}
