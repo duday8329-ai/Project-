@@ -107,10 +107,27 @@ h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c
 .spark{position:fixed;z-index:9;pointer-events:none;color:#ffe3a6;animation:sparkPop 1.4s ease-out forwards}@keyframes sparkPop{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
 @media(max-width:650px){.constellation{grid-template-columns:1fr}.advice-grid{grid-template-columns:1fr}.letter.show{padding:20px 16px}}
 
+
+.birthday-music{position:fixed;right:16px;bottom:16px;z-index:30;width:min(320px,calc(100vw - 32px));padding:10px;border:1px solid #ffd3e977;border-radius:18px;background:linear-gradient(145deg,#28172fef,#160d2bef);box-shadow:0 14px 38px #0008;backdrop-filter:blur(12px)}
+.birthday-music-title{color:#ffe1b9;font:600 .82rem/1.4 system-ui,sans-serif;margin:0 0 8px}
+.birthday-music iframe{display:block;width:100%;height:200px;border:0;border-radius:10px;background:#090817}
+.birthday-music-note{margin:7px 2px 0;color:#e9c9dc;font: .7rem/1.4 system-ui,sans-serif}
+@media(max-width:520px){.birthday-music{right:10px;bottom:10px;width:min(285px,calc(100vw - 20px));padding:8px}.birthday-music iframe{height:200px}}
+
 </style>
 </head>
 <body>
 <header><span>A little universe <b style="color:#ff91c8">♥</b> for you</span><span aria-hidden="true">♪ made with love ♪</span></header>
+<div class="birthday-music" aria-label="Birthday background music">
+  <div class="birthday-music-title">♫ Naan Un Azhaginile BGM · 24</div>
+  <iframe
+    title="Naan Un Azhaginile BGM - Love Theme from 24"
+    src="https://www.youtube.com/embed/qj_hvKMaL_E?autoplay=1&controls=1&loop=1&playlist=qj_hvKMaL_E&playsinline=1&rel=0"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen></iframe>
+  <div class="birthday-music-note">Press play if your browser blocks autoplay.</div>
+</div>
 <main>
 <div class="hero">
 <div>
@@ -154,47 +171,8 @@ $('hearts').addEventListener('click',()=>hearts(36));
 $('candle').addEventListener('click',()=>{const flame=$('flame');const off=flame.classList.toggle('off');$('candle').textContent=off?'Relight the candle 🕯️':'Blow out the candle ✨';$('cakeNote').textContent=off?'Wish sent into the universe. May it come true! 💫':'The candle is glowing again. Make another wish!';if(off)hearts(42)});
 $('bloom').addEventListener('click',()=>{$('flower').classList.toggle('bloom');hearts(12)});
 $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});$('gift').classList.remove('open');$('letter').classList.remove('show');$('flame').classList.remove('off');$('candle').textContent='Blow out the candle ✨';$('cakeNote').textContent='Close your eyes and make a beautiful wish.';hearts(30)});
-// Exact Naan Un Azhaginile BGM - Love Theme from 24.
-const musicButton=document.createElement('button');
-musicButton.type='button';
-musicButton.textContent='♫ Play BGM';
-musicButton.setAttribute('aria-label','Play Naan Un Azhaginile BGM');
-musicButton.style.cssText='position:fixed;right:16px;bottom:16px;z-index:30;background:linear-gradient(115deg,#ffacd0,#f5d69a);color:#35152b;border:0;border-radius:30px;padding:12px 18px;font:600 14px system-ui;box-shadow:0 8px 28px #0005;';
-document.body.appendChild(musicButton);
-const bgmFrame=document.createElement('iframe');
-bgmFrame.id='birthdayBgmPlayer';
-bgmFrame.title='Naan Un Azhaginile BGM - 24';
-bgmFrame.allow='autoplay; encrypted-media; picture-in-picture';
-bgmFrame.style.cssText='position:fixed;width:1px;height:1px;left:-5px;bottom:-5px;border:0;';
-bgmFrame.src='https://www.youtube.com/embed/qj_hvKMaL_E?enablejsapi=1&playsinline=1&controls=0&loop=1&playlist=qj_hvKMaL_E';
-document.body.appendChild(bgmFrame);
-let ytPlayer=null,ytReady=false;
-function startBirthdayBgm(){
- if(ytReady&&ytPlayer){
-  ytPlayer.unMute();
-  ytPlayer.setVolume(100);
-  ytPlayer.playVideo();
-  musicButton.textContent='♫ BGM Playing';
- }
-}
-musicButton.addEventListener('click',startBirthdayBgm);
-document.addEventListener('pointerdown',startBirthdayBgm,{once:true,passive:true});
-document.addEventListener('keydown',startBirthdayBgm,{once:true});
-window.onYouTubeIframeAPIReady=()=>{
- ytPlayer=new YT.Player('birthdayBgmPlayer',{events:{onReady:event=>{
-  ytReady=true;
-  event.target.setVolume(100);
-  event.target.playVideo();
-  musicButton.textContent='♫ Tap to play BGM';
- }}});
-};
-const ytApi=document.createElement('script');
-ytApi.src='https://www.youtube.com/iframe_api';
-document.head.appendChild(ytApi);
-
-
 /* Soft continuous heart drift, kept light for mobile performance. */
-setInterval(()=>{if(document.visibilityState==='visible')oldHearts(2)},3200);
+setInterval(()=>{if(document.visibilityState==='visible')hearts(2)},3200);
 /* Extra combined celebration interactions */
 function extraPetals(n=28){const symbols=["🌸","🌷","✿","❀","♡"];for(let i=0;i<n;i++){const p=document.createElement("span");p.className="petal";p.textContent=symbols[Math.floor(Math.random()*symbols.length)];p.style.left=Math.random()*100+"vw";p.style.setProperty("--sway",(Math.random()*180-90)+"px");p.style.fontSize=(13+Math.random()*16)+"px";p.style.animationDuration=(5+Math.random()*5)+"s";p.style.animationDelay=(Math.random()*1.3)+"s";document.body.append(p);setTimeout(()=>p.remove(),11500)}}
 function extraSparks(n=20){for(let i=0;i<n;i++){const s=document.createElement("span");s.className="spark";s.textContent=Math.random()>.5?"✦":"✧";s.style.left=(35+Math.random()*30)+"vw";s.style.top=(25+Math.random()*40)+"vh";s.style.setProperty("--x",(Math.random()*260-130)+"px");s.style.setProperty("--y",(Math.random()*-220-30)+"px");s.style.animationDelay=(Math.random()*.25)+"s";document.body.append(s);setTimeout(()=>s.remove(),1900)}}
