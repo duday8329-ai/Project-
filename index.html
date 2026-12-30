@@ -111,11 +111,11 @@ h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c
 </style>
 </head>
 <body>
-<header><span>A little universe <b style="color:#ff91c8">♥</b> for you</span><span aria-hidden="true">♪ made with love ♪</span></header>
+<header><span>A little universe <b style="color:#ff91c8">♥</b> for you</span><button id="musicToggle" class="secondary" type="button" disabled aria-label="Birthday background music">Loading music…</button></header>
 <iframe
   id="birthdayMusicFrame"
   title="Naan Un Azhaginile BGM - Love Theme from 24"
-  src="https://www.youtube.com/embed/qj_hvKMaL_E?autoplay=1&controls=0&loop=1&playlist=qj_hvKMaL_E&playsinline=1&rel=0&enablejsapi=1&mute=0&origin=https%3A%2F%2Fduday8329-ai.github.io"
+  src="https://www.youtube.com/embed/qj_hvKMaL_E?autoplay=0&controls=0&loop=1&playlist=qj_hvKMaL_E&playsinline=1&rel=0&enablejsapi=1&mute=0&origin=https%3A%2F%2Fduday8329-ai.github.io"
   allow="autoplay; encrypted-media; picture-in-picture"
   referrerpolicy="strict-origin-when-cross-origin"
   style="position:fixed;width:200px;height:200px;left:-220px;bottom:0;border:0;opacity:.01;pointer-events:none;"
@@ -164,33 +164,47 @@ $('hearts').addEventListener('click',()=>hearts(36));
 $('candle').addEventListener('click',()=>{const flame=$('flame');const off=flame.classList.toggle('off');$('candle').textContent=off?'Relight the candle 🕯️':'Blow out the candle ✨';$('cakeNote').textContent=off?'Wish sent into the universe. May it come true! 💫':'The candle is glowing again. Make another wish!';if(off)hearts(42)});
 $('bloom').addEventListener('click',()=>{$('flower').classList.toggle('bloom');hearts(12)});
 $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});$('gift').classList.remove('open');$('letter').classList.remove('show');$('flame').classList.remove('off');$('candle').textContent='Blow out the candle ✨';$('cakeNote').textContent='Close your eyes and make a beautiful wish.';hearts(30)});
-// Try to start the chosen 24 movie love-theme BGM immediately on page load.
-let birthdayMusicPlayer=null;
-let birthdayMusicReady=false;
-let birthdayMusicInteracted=false;
-function attemptBirthdayMusic(){
- birthdayMusicInteracted=true;
- if(birthdayMusicReady && birthdayMusicPlayer){
-  birthdayMusicPlayer.unMute();
-  birthdayMusicPlayer.setVolume(100);
-  birthdayMusicPlayer.playVideo();
- }
-}
-window.onYouTubeIframeAPIReady=()=>{
- birthdayMusicPlayer=new YT.Player('birthdayMusicFrame',{events:{onReady:event=>{
-  birthdayMusicReady=true;
-  event.target.setVolume(100);
-  event.target.unMute();
-  event.target.playVideo();
-  if(birthdayMusicInteracted) attemptBirthdayMusic();
- }}});
+// Mobile browsers require a direct visitor gesture before audio can play.
+let birthdayMusicPlayer = null;
+let birthdayMusicPlaying = false;
+const musicButton = $('musicToggle');
+musicButton.textContent = 'Loading music…';
+window.onYouTubeIframeAPIReady = () => {
+  birthdayMusicPlayer = new YT.Player('birthdayMusicFrame', {
+    events: {
+      onReady: () => {
+        musicButton.disabled = false;
+        musicButton.textContent = 'Play music ♫';
+      },
+      onStateChange: event => {
+        birthdayMusicPlaying = event.data === YT.PlayerState.PLAYING;
+        musicButton.textContent = birthdayMusicPlaying ? 'Pause music ♫' : 'Play music ♫';
+        musicButton.setAttribute('aria-pressed', String(birthdayMusicPlaying));
+      },
+      onError: () => {
+        musicButton.disabled = false;
+        musicButton.textContent = 'Music unavailable';
+      }
+    }
+  });
 };
-const birthdayYouTubeApi=document.createElement('script');
-birthdayYouTubeApi.src='https://www.youtube.com/iframe_api';
+const birthdayYouTubeApi = document.createElement('script');
+birthdayYouTubeApi.src = 'https://www.youtube.com/iframe_api';
 document.head.appendChild(birthdayYouTubeApi);
-// Retry silently after the visitor's first tap/key press; no music button is shown.
-window.addEventListener('pointerdown',attemptBirthdayMusic,{once:true,passive:true});
-window.addEventListener('keydown',attemptBirthdayMusic,{once:true});
+musicButton.addEventListener('click', () => {
+  if (!birthdayMusicPlayer || typeof birthdayMusicPlayer.playVideo !== 'function') {
+    musicButton.textContent = 'Loading music…';
+    return;
+  }
+  if (birthdayMusicPlaying) {
+    birthdayMusicPlayer.pauseVideo();
+  } else {
+    birthdayMusicPlayer.setVolume(100);
+    birthdayMusicPlayer.unMute();
+    birthdayMusicPlayer.playVideo();
+    musicButton.textContent = 'Starting music…';
+  }
+});
 
 /* Soft continuous heart drift, kept light for mobile performance. */
 setInterval(()=>{if(document.visibilityState==='visible')hearts(2)},3200);
