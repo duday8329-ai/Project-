@@ -125,7 +125,7 @@ h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c
 </div>
 <div class="content">
 <section class="panel" id="letterPanel"><div class="eyebrow">A message among the stars</div><h2>A little letter for you</h2><p>Some wishes are better opened slowly. Here's one, made just for you.</p>
-<div class="letter" id="letter"><h3>Dear Manjula Vani,</h3><p>May your day be filled with the kind of happiness that stays long after the candles are gone. Keep smiling, keep dreaming, and never forget how special you are.</p><p>May every new sunrise bring you courage, every little moment bring you joy, and every dream find its way to you. You deserve gentle days, exciting adventures, and a lifetime of reasons to smile.</p><p style="text-align:right;color:#ffd98c">With lots of love and warm wishes ♥</p></div>
+<div class="letter show" id="letter"><h3>Dear Manjula Vani,</h3><p>On your special day, I wish you endless happiness, genuine smiles, peaceful moments, and beautiful surprises. You have a lovely place in this world, and I hope you never forget how precious and special you are. Keep smiling, keep shining, and keep being wonderfully you.</p><p>May every sunrise bring you hope, every challenge make you stronger, and every dream bring you closer to the life you wish for. I hope this new year of your life is filled with laughter, exciting adventures, caring people, and memories you will treasure forever.</p><p style="text-align:right;color:#ffd98c">With lots of love and warm wishes ♥</p></div>
 </section>
 
 <section class="panel extra-panel"><div class="eyebrow">Your own constellation</div><h2>Three stars that shine in you</h2><p>A tiny reminder of the good things you bring into the world.</p>
@@ -155,57 +155,27 @@ $('candle').addEventListener('click',()=>{const flame=$('flame');const off=flame
 $('bloom').addEventListener('click',()=>{$('flower').classList.toggle('bloom');hearts(12)});
 $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});$('gift').classList.remove('open');$('letter').classList.remove('show');$('flame').classList.remove('off');$('candle').textContent='Blow out the candle ✨';$('cakeNote').textContent='Close your eyes and make a beautiful wish.';hearts(30)});
 let ctx=null,playing=false,timer=null,step=0;
-function note(freq,duration,type='sine',gain=.045){const now=ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(gain,now+.04);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+duration+.03)}
-const melody=[392,440,494,587,523,494,440,392,330,392,440,523,494,440,392,330];
-async function music(){if(playing)return;try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(ctx.state!=='running')return;playing=true;const play=()=>{if(!playing||!ctx||ctx.state!=='running')return;const f=melody[step++%melody.length];note(f,.62,'sine',.028);note(f*2,.28,'triangle',.009);if(step%4===0)note(196,.9,'sine',.009);timer=setTimeout(play,560)};play()}catch(e){/* Browser audio permissions may require a visitor gesture. */}}
-/* Try music immediately; if autoplay is blocked, start on the first ordinary interaction. */
+function note(freq,duration,type='sine',gain=.025,when=0){
+ const now=ctx.currentTime+when;const o=ctx.createOscillator(),g=ctx.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,now);
+ g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(gain,now+.035);
+ g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+duration+.04);
+}
+// Original gentle birthday waltz with a brighter melody and soft chord accompaniment.
+const tune=[523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25,440,523.25,587.33,698.46,659.25,587.33,523.25,392];
+const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+async function music(){
+ try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(ctx.state!=='running'||playing)return;playing=true;
+ const play=()=>{if(!playing||!ctx||ctx.state!=='running')return;const i=step%tune.length,beat=step%4;note(tune[i],.72,'triangle',.028);note(tune[i]*2,.32,'sine',.006,.03);
+ if(beat===0){const chord=chords[Math.floor(step/4)%chords.length];chord.forEach((f,j)=>note(f,1.55,'sine',.009,j*.025));note(130.81,.8,'sine',.012);}else note([392,440,349.23,392][beat],.28,'sine',.006);
+ step++;timer=setTimeout(play,610);};play();
+ }catch(e){/* Browser autoplay policies may require a visitor gesture. */}
+}
 window.addEventListener('load',()=>{music();});
 const unlockMusic=()=>{if(!playing)music();};
 window.addEventListener('pointerdown',unlockMusic,{once:true,passive:true});
 window.addEventListener('keydown',unlockMusic,{once:true});
-
-/* Extra garden motion and celebration effects */
-function petals(count=26){
- const symbols=["🌸","🌷","✿","❀","♡"];
- for(let i=0;i<count;i++){
-  const p=document.createElement("span");p.className="petal";
-  p.textContent=symbols[Math.floor(Math.random()*symbols.length)];
-  p.style.left=Math.random()*100+"vw";
-  p.style.setProperty("--sway",(Math.random()*180-90)+"px");
-  p.style.animationDuration=(5+Math.random()*5)+"s";
-  p.style.animationDelay=(Math.random()*1.8)+"s";
-  document.body.append(p);setTimeout(()=>p.remove(),12000);
- }
-}
-function sparkBurst(count=22){
- for(let i=0;i<count;i++){
-  const s=document.createElement("span");s.className="spark";s.textContent=Math.random()>.5?"✦":"✧";
-  s.style.left=(35+Math.random()*30)+"vw";s.style.top=(25+Math.random()*40)+"vh";
-  s.style.setProperty("--x",(Math.random()*260-130)+"px");
-  s.style.setProperty("--y",(Math.random()*-220-30)+"px");
-  s.style.animationDelay=(Math.random()*.25)+"s";
-  document.body.append(s);setTimeout(()=>s.remove(),1900);
- }
-}
-const oldHearts=hearts;
-hearts=function(n=24){
- oldHearts(n);
- petals(Math.max(8,Math.floor(n*.65)));
- sparkBurst(Math.max(12,Math.floor(n*.7)));
-};
-const letterButton=$("openLetter");
-letterButton.addEventListener("click",()=>{
- const panel=$("letterPanel");
- panel.classList.add("letter-awake");
- petals(32);sparkBurst(30);
- letterButton.textContent="Your letter is open ♥";
-},{once:true});
-$("gift").addEventListener("click",()=>{if($("gift").classList.contains("open")){petals(34);sparkBurst(30)}});
-$("bloom").addEventListener("click",()=>{petals(38);sparkBurst(28)});
-/* A gentle ambient petal drift while the page is open */
-setTimeout(()=>petals(12),900);
-
-
 /* Soft continuous heart drift, kept light for mobile performance. */
 setInterval(()=>{if(document.visibilityState==='visible')oldHearts(2)},3200);
 /* Extra combined celebration interactions */
