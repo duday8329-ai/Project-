@@ -115,7 +115,7 @@ h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c
 <iframe
   id="birthdayMusicFrame"
   title="Naan Un Azhaginile BGM - Love Theme from 24"
-  src="https://www.youtube.com/embed/qj_hvKMaL_E?autoplay=1&controls=0&playsinline=1&rel=0&enablejsapi=1&mute=0&origin=https%3A%2F%2Fduday8329-ai.github.io"
+  src="https://www.youtube.com/embed/qj_hvKMaL_E?autoplay=0&controls=0&playsinline=1&rel=0&enablejsapi=1&mute=0&origin=https%3A%2F%2Fduday8329-ai.github.io"
   allow="autoplay; encrypted-media; picture-in-picture"
   referrerpolicy="strict-origin-when-cross-origin"
   style="position:fixed;width:200px;height:200px;left:-220px;bottom:0;border:0;opacity:.01;pointer-events:none;"
@@ -130,7 +130,7 @@ h1 span{background:linear-gradient(100deg,#fff0c9,#ffadd0 38%,#c6b4ff 72%,#fff0c
 <div class="telugu">మంజుల వాణి ✦ నీ నవ్వు ఎప్పుడూ ఇలాగే వెలుగుతూ ఉండాలి</div>
 <div class="gift-wrap"><button class="gift" id="gift" aria-label="Open your birthday gift"><span class="lid"></span><span class="box"></span></button></div>
 <div class="gift-hint" id="giftHint">Tap the little gift to open your surprise 🎁</div>
-<div class="actions"><button class="primary" id="openLetter">Open your birthday letter ✦</button><button class="secondary" id="hearts">Send a shower of hearts ♡</button></div>
+<div class="actions"><button class="primary music-button" id="musicToggle" type="button" disabled>Loading song…</button><button class="primary" id="openLetter">Open your birthday letter ✦</button><button class="secondary" id="hearts">Send a shower of hearts ♡</button></div>
 </div>
 </div>
 <div class="content">
@@ -164,32 +164,34 @@ $('hearts').addEventListener('click',()=>hearts(36));
 $('candle').addEventListener('click',()=>{const flame=$('flame');const off=flame.classList.toggle('off');$('candle').textContent=off?'Relight the candle 🕯️':'Blow out the candle ✨';$('cakeNote').textContent=off?'Wish sent into the universe. May it come true! 💫':'The candle is glowing again. Make another wish!';if(off)hearts(42)});
 $('bloom').addEventListener('click',()=>{$('flower').classList.toggle('bloom');hearts(12)});
 $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});$('gift').classList.remove('open');$('letter').classList.remove('show');$('flame').classList.remove('off');$('candle').textContent='Blow out the candle ✨';$('cakeNote').textContent='Close your eyes and make a beautiful wish.';hearts(30)});
-// Start the BGM automatically when the YouTube player is ready.
-// Mobile browsers may block audible autoplay; in that case retry on the
-// visitor's first normal touch or key press. No music prompt/button is shown.
+// The music starts only when the visitor presses the Play song button.
 let birthdayMusicPlayer = null;
 let birthdayMusicPlaying = false;
-let birthdayMusicStartedByGesture = false;
 
-function startBirthdayMusic() {
-  if (!birthdayMusicPlayer || typeof birthdayMusicPlayer.playVideo !== 'function') return;
-  birthdayMusicPlayer.setVolume(100);
-  birthdayMusicPlayer.unMute();
-  birthdayMusicPlayer.playVideo();
+const musicToggle = $('musicToggle');
+
+function updateMusicButton() {
+  if (!musicToggle) return;
+  musicToggle.disabled = !birthdayMusicPlayer;
+  musicToggle.textContent = birthdayMusicPlaying ? 'Pause song ❚❚' : 'Play song ♫';
+  musicToggle.setAttribute('aria-pressed', birthdayMusicPlaying ? 'true' : 'false');
 }
 
 window.onYouTubeIframeAPIReady = () => {
   birthdayMusicPlayer = new YT.Player('birthdayMusicFrame', {
     events: {
       onReady: () => {
-        startBirthdayMusic();
+        updateMusicButton();
       },
       onStateChange: event => {
         birthdayMusicPlaying = event.data === YT.PlayerState.PLAYING;
+        updateMusicButton();
       },
-      onAutoplayBlocked: () => {
-        // The browser blocked automatic sound. Wait for an ordinary page
-        // interaction and retry without displaying a separate music control.
+      onError: () => {
+        if (musicToggle) {
+          musicToggle.disabled = true;
+          musicToggle.textContent = 'Song unavailable';
+        }
       }
     }
   });
@@ -199,13 +201,17 @@ const birthdayYouTubeApi = document.createElement('script');
 birthdayYouTubeApi.src = 'https://www.youtube.com/iframe_api';
 document.head.appendChild(birthdayYouTubeApi);
 
-function retryBirthdayMusicAfterInteraction() {
-  if (birthdayMusicStartedByGesture || birthdayMusicPlaying) return;
-  birthdayMusicStartedByGesture = true;
-  startBirthdayMusic();
-}
-document.addEventListener('pointerdown', retryBirthdayMusicAfterInteraction, { once: true, passive: true });
-document.addEventListener('keydown', retryBirthdayMusicAfterInteraction, { once: true });
+musicToggle.addEventListener('click', () => {
+  if (!birthdayMusicPlayer) return;
+  if (birthdayMusicPlaying) {
+    birthdayMusicPlayer.pauseVideo();
+    return;
+  }
+  birthdayMusicPlayer.setVolume(100);
+  birthdayMusicPlayer.unMute();
+  birthdayMusicPlayer.playVideo();
+  musicToggle.textContent = 'Starting song…';
+});
 
 /* Soft continuous heart drift, kept light for mobile performance. */
 setInterval(()=>{if(document.visibilityState==='visible')hearts(2)},3200);
